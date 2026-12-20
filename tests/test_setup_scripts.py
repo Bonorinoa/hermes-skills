@@ -51,13 +51,13 @@ desc = desc_m.group(1) if desc_m else ""
 check("description is within the 60-char index", len(desc) <= 60, f"len={len(desc)}")
 check("description keeps the research identity", "research" in desc.lower(), desc)
 check("platforms are linux and macos", re.search(r"^platforms:\s*\[linux, macos\]\s*$", fm, re.M) is not None)
-check("version is 0.13.0", re.search(r"^version:\s*0\.13\.0\s*$", fm, re.M) is not None)
+check("version is 0.14.0", re.search(r"^version:\s*0\.14\.0\s*$", fm, re.M) is not None)
 check("SKILL.md stays near 200 lines", front.count("\n") <= 210, f"lines={front.count(chr(10))}")
 check("no yaml_load module left", not (SCRIPTS / "yaml_load.py").exists())
 leaks = [p.name for p in SKILL.rglob("*") if p.is_file() and p.suffix in (".md", ".py")
          and re.search(r"HERMES_PY|probe-many|--key-env|hermes-agent/venv", p.read_text(encoding="utf-8"))]
 check("no stale interpreter or raw-key probe instructions", not leaks, str(leaks))
-check("intake is not delegated", "a child cannot ask the user" in front)
+check("intake is not delegated", "never delegate intake" in front)
 
 # ---------- install probe parsers ----------
 auth = "openrouter (person@example.com)\nnous (work)\nNot a provider line\n"
@@ -264,7 +264,7 @@ for mod in (free, prove):
     check(f"{mod.__name__}: session is the logger field only",
           mod.session_of(real) == "local-" + "ab" * 32 and mod.session_of(foreign) == "local-" + "cd" * 32)
 check("prove_routes rejects a forged printed id", not prove.PRINTED_SID.findall("ok\nsession_id: agent\n"))
-check("restore drill kept before the first card", "Restore drill, before the first card" in front)
+check("restore drill kept before the first card", "restore-tested" in front and front.index("restore-tested") < front.index("Run one real card"))
 check("prove_routes still matches older ids", prove.SID.search("x 20261014_101010_abcdef y") is not None)
 
 failed = [n for n, ok in results if not ok]
